@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="ru" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>rt — Rust Ray Tracer | Проект 01edu</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <!-- Google Fonts Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .glass-card {
+            background: rgba(15, 23, 42, 0.65);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(51, 65, 85, 0.4);
+        }
+        .glass-header {
+            background: rgba(10, 15, 30, 0.8);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(51, 65, 85, 0.3);
+        }
+        .glow-effect {
+            box-shadow: 0 0 40px -10px rgba(56, 189, 248, 0.15);
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen selection:bg-cyan-500 selection:text-slate-950">
+
+    <!-- Header Navigation -->
+    <header class="fixed top-0 left-0 right-0 z-40 glass-header px-6 py-4 transition-all duration-300">
+        <div class="max-w-7xl mx-auto flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-cyan-500 to-blue-600 flex items-center justify-center shadow-lg shadow-cyan-500/20">
+                    <i class="fa-solid fa-cube text-slate-950 text-lg font-bold"></i>
+                </div>
+                <div>
+                    <span class="text-xs font-semibold tracking-wider text-cyan-400 uppercase">01edu • rt project</span>
+                    <h1 class="text-lg font-bold text-white leading-tight">rt — Rust Ray Tracer</h1>
+                </div>
+            </div>
+            <div class="hidden md:flex items-center space-x-6 text-sm font-medium text-slate-300">
+                <a href="#gallery" class="hover:text-cyan-400 transition-colors">Галерея сцен</a>
+                <a href="#specs" class="hover:text-cyan-400 transition-colors">Архитектура и характеристики</a>
+                <a href="https://github.com" target="_blank" class="flex items-center space-x-2 px-4 py-2 rounded-lg bg-slate-900 border border-slate-700 hover:border-cyan-500 text-slate-200 transition-all">
+                    <i class="fa-brands fa-github text-base"></i>
+                    <span>Репозиторий</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Hero Section -->
+    <main class="pt-32 pb-20 px-6 max-w-7xl mx-auto">
+        <section class="text-center mb-16 relative">
+            <div class="absolute inset-0 -z-10 flex items-center justify-center opacity-30 blur-3xl pointer-events-none">
+                <div class="w-[500px] h-[300px] bg-gradient-to-r from-cyan-500/30 to-blue-600/30 rounded-full"></div>
+            </div>
+            <div class="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/20 text-cyan-400 text-xs font-medium mb-6">
+                <i class="fa-solid fa-circle-check"></i>
+                <span>Engine: Rust v0.3.0</span>
+            </div>
+            <h2 class="text-4xl md:text-6xl font-extrabold tracking-tight text-white mb-6">
+                rt — трассировщик лучей <br/>
+                <span class="bg-gradient-to-r from-cyan-400 via-sky-400 to-blue-500 bg-clip-text text-transparent">на языке Rust</span>
+            </h2>
+            <p class="text-slate-400 max-w-2xl mx-auto text-base md:text-lg mb-8 leading-relaxed">
+                rt — высокопроизводительный трассировщик лучей, созданный на Rust. Проект вычисляет пересечения лучей с объектами, моделирует освещение и положение камеры, а также формирует изображения в формате P3 PPM.
+            </p>
+            <div class="flex flex-wrap justify-center gap-4">
+                <a href="#gallery" class="px-6 py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 text-slate-950 font-semibold shadow-lg shadow-cyan-500/20 hover:opacity-90 transition-all flex items-center space-x-2">
+                    <i class="fa-solid fa-images"></i>
+                    <span>Открыть галерею сцен</span>
+                </a>
+                <a href="#specs" class="px-6 py-3 rounded-xl glass-card hover:border-slate-600 text-slate-200 font-medium transition-all flex items-center space-x-2">
+                    <i class="fa-solid fa-microchip"></i>
+                    <span>Техническая архитектура</span>
+                </a>
+            </div>
+        </section>
+
+        <!-- Gallery Section -->
+        <section id="gallery" class="mb-24">
+            <div class="flex flex-col md:flex-row md:items-end justify-between mb-8">
+                <div>
+                    <span class="text-cyan-400 text-sm font-semibold tracking-wider uppercase">Визуальная галерея</span>
+                    <h3 class="text-2xl md:text-3xl font-bold text-white mt-1">Сцены и результаты рендеринга</h3>
+                </div>
+                <p class="text-slate-400 text-sm mt-2 md:mt-0">Нажмите на карточку, чтобы открыть изображение в полный размер</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                
+                <!-- Scene 1 -->
+                <div class="glass-card rounded-2xl overflow-hidden group cursor-pointer glow-effect transition-all duration-300 hover:-translate-y-1 hover:border-cyan-500/50" onclick="openModal('sphere.png', 'Сцена 1: одиночная сфера', 'Базовая проверка пересечения луча со сферой: плавное затенение и настройка положения камеры. Разрешение 800×600.')">
+                    <div class="relative aspect-video overflow-hidden bg-slate-900">
+                        <img src="sphere.png" alt="Сцена 1: одиночная сфера" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" onerror="this.onerror=null;this.src='https://placehold.co/800x600/0f172a/38bdf8?text=Scene+1:+Sphere+Render';">
+                        <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-4">
+                            <span class="text-xs font-semibold px-3 py-1 rounded-lg bg-cyan-500/20 border border-cyan-500/30 text-cyan-300 backdrop-blur-md">
+                                <i class="fa-solid fa-magnifying-glass-plus mr-1"></i> Увеличить
+                            </span>
+                        </div>
+                    </div>
+                    <div class="p-5">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-bold text-cyan-400 uppercase tracking-wider">Сцена 01</span>
+                            <span class="text-xs text-slate-400 bg-slate-900 px-2.5 py-1 rounded-md border border-slate-800">800×600</span>
+                        </div>
+                        <h4 class="text-lg font-bold text-white mb-1 group-hover:text-cyan-300 transition-colors">Одиночная сфера</h4>
+                        <p class="text-slate-400 text-sm line-clamp-2">Проверка точности пересечения луча со сферой, нормалей поверхности и рассеянного освещения.</p>
+                    </div>
+                </div>
+
+                <!-- Scene 2 -->
+                <div class="glass-card rounded-2xl overflow-hidden group cursor-pointer glow-effect transition-all duration-300 hover:-translate-y-1 hover:border-cyan-500/50" onclick="openModal('plane-and-cube.png', 'Сцена 2: плоскость и куб', 'Демонстрация пересечений с плоскостью и осевым кубом при сбалансированном уровне освещения. Разрешение 800×600.')">
+                    <div class="relative aspect-video overflow-hidden bg-slate-900">
+                        <img src="plane-and-cube.png" alt="Сцена 2: плоскость и куб" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" onerror="this.onerror=null;this.src='https://placehold.co/800x600/0f172a/38bdf8?text=Scene+2:+Plane+&+Cube';">
+                        <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-4">
+                            <span class="text-xs font-semibold px-3 py-1 rounded-lg bg-cyan-500/20 border border-cyan-500/30 text-cyan-300 backdrop-blur-md">
+                                <i class="fa-solid fa-magnifying-glass-plus mr-1"></i> Увеличить
+                            </span>
+                        </div>
+                    </div>
+                    <div class="p-5">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-bold text-cyan-400 uppercase tracking-wider">Сцена 02</span>
+                            <span class="text-xs text-slate-400 bg-slate-900 px-2.5 py-1 rounded-md border border-slate-800">800×600</span>
+                        </div>
+                        <h4 class="text-lg font-bold text-white mb-1 group-hover:text-cyan-300 transition-colors">Плоскость и куб</h4>
+                        <p class="text-slate-400 text-sm line-clamp-2">Плоскость и куб в одной сцене с сочетанием фонового и направленного освещения.</p>
+                    </div>
+                </div>
+
+                <!-- Scene 3 -->
+                <div class="glass-card rounded-2xl overflow-hidden group cursor-pointer glow-effect transition-all duration-300 hover:-translate-y-1 hover:border-cyan-500/50" onclick="openModal('all-objects.png', 'Сцена 3: все четыре объекта', 'В одной сцене отрисованы сфера, плоскость, куб и цилиндр с взаимодействующими тенями. Разрешение 800×600.')">
+                    <div class="relative aspect-video overflow-hidden bg-slate-900">
+                        <img src="all-objects.png" alt="Сцена 3: сфера, плоскость, куб и цилиндр" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" onerror="this.onerror=null;this.src='https://placehold.co/800x600/0f172a/38bdf8?text=Scene+3:+All+4+Objects';">
+                        <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-4">
+                            <span class="text-xs font-semibold px-3 py-1 rounded-lg bg-cyan-500/20 border border-cyan-500/30 text-cyan-300 backdrop-blur-md">
+                                <i class="fa-solid fa-magnifying-glass-plus mr-1"></i> Увеличить
+                            </span>
+                        </div>
+                    </div>
+                    <div class="p-5">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-bold text-cyan-400 uppercase tracking-wider">Сцена 03</span>
+                            <span class="text-xs text-slate-400 bg-slate-900 px-2.5 py-1 rounded-md border border-slate-800">800×600</span>
+                        </div>
+                        <h4 class="text-lg font-bold text-white mb-1 group-hover:text-cyan-300 transition-colors">Все четыре объекта</h4>
+                        <p class="text-slate-400 text-sm line-clamp-2">Сфера, плоскость, куб и цилиндр вместе в общей сцене с единым освещением.</p>
+                    </div>
+                </div>
+
+                <!-- Scene 4 -->
+                <div class="glass-card rounded-2xl overflow-hidden group cursor-pointer glow-effect transition-all duration-300 hover:-translate-y-1 hover:border-cyan-500/50" onclick="openModal('alternate-view.png', 'Сцена 4: альтернативный ракурс', 'Та же композиция из четырёх объектов, показанная с другой точки обзора камеры. Разрешение 800×600.')">
+                    <div class="relative aspect-video overflow-hidden bg-slate-900">
+                        <img src="alternate-view.png" alt="Сцена 4: альтернативный ракурс камеры" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" onerror="this.onerror=null;this.src='https://placehold.co/800x600/0f172a/38bdf8?text=Scene+4:+Alternate+View';">
+                        <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-4">
+                            <span class="text-xs font-semibold px-3 py-1 rounded-lg bg-cyan-500/20 border border-cyan-500/30 text-cyan-300 backdrop-blur-md">
+                                <i class="fa-solid fa-magnifying-glass-plus mr-1"></i> Увеличить
+                            </span>
+                        </div>
+                    </div>
+                    <div class="p-5">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-bold text-cyan-400 uppercase tracking-wider">Сцена 04</span>
+                            <span class="text-xs text-slate-400 bg-slate-900 px-2.5 py-1 rounded-md border border-slate-800">800×600</span>
+                        </div>
+                        <h4 class="text-lg font-bold text-white mb-1 group-hover:text-cyan-300 transition-colors">Другой ракурс камеры</h4>
+                        <p class="text-slate-400 text-sm line-clamp-2">Изменённое положение камеры подчёркивает глубину и перспективу всех объектов.</p>
+                    </div>
+                </div>
+
+                <!-- Quick Preview -->
+                <div class="glass-card rounded-2xl overflow-hidden group cursor-pointer glow-effect transition-all duration-300 hover:-translate-y-1 hover:border-cyan-500/50" onclick="openModal('quick.png', 'Быстрый тест производительности', 'Низкое разрешение 160×120 для быстрого тестирования рендеринга и проверки изменений.')">
+                    <div class="relative aspect-video overflow-hidden bg-slate-900">
+                        <img src="quick.png" alt="Быстрый тест производительности" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" onerror="this.onerror=null;this.src='https://placehold.co/800x600/0f172a/38bdf8?text=Quick+Preview';">
+                        <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-4">
+                            <span class="text-xs font-semibold px-3 py-1 rounded-lg bg-cyan-500/20 border border-cyan-500/30 text-cyan-300 backdrop-blur-md">
+                                <i class="fa-solid fa-magnifying-glass-plus mr-1"></i> Увеличить
+                            </span>
+                        </div>
+                    </div>
+                    <div class="p-5">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-bold text-cyan-400 uppercase tracking-wider">Быстрый режим</span>
+                            <span class="text-xs text-slate-400 bg-slate-900 px-2.5 py-1 rounded-md border border-slate-800">160×120</span>
+                        </div>
+                        <h4 class="text-lg font-bold text-white mb-1 group-hover:text-cyan-300 transition-colors">Быстрый рендер</h4>
+                        <p class="text-slate-400 text-sm line-clamp-2">Ускоренный пресет для быстрой проверки результата и производительности.</p>
+                    </div>
+                </div>
+
+                <!-- Default Output -->
+                <div class="glass-card rounded-2xl overflow-hidden group cursor-pointer glow-effect transition-all duration-300 hover:-translate-y-1 hover:border-cyan-500/50" onclick="openModal('output.png', 'Рендер по умолчанию', 'Стандартный результат 800×600, создаваемый командой cargo run --release без флагов сцены.')">
+                    <div class="relative aspect-video overflow-hidden bg-slate-900">
+                        <img src="output.png" alt="Рендер по умолчанию" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" onerror="this.onerror=null;this.src='https://placehold.co/800x600/0f172a/38bdf8?text=Default+Output';">
+                        <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-4">
+                            <span class="text-xs font-semibold px-3 py-1 rounded-lg bg-cyan-500/20 border border-cyan-500/30 text-cyan-300 backdrop-blur-md">
+                                <i class="fa-solid fa-magnifying-glass-plus mr-1"></i> Увеличить
+                            </span>
+                        </div>
+                    </div>
+                    <div class="p-5">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-bold text-cyan-400 uppercase tracking-wider">Рендер по умолчанию</span>
+                            <span class="text-xs text-slate-400 bg-slate-900 px-2.5 py-1 rounded-md border border-slate-800">800×600</span>
+                        </div>
+                        <h4 class="text-lg font-bold text-white mb-1 group-hover:text-cyan-300 transition-colors">Стандартный результат</h4>
+                        <p class="text-slate-400 text-sm line-clamp-2">Рендер без дополнительных флагов — проверка полного конвейера обработки.</p>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Technical Specifications Card -->
+        <section id="specs" class="mb-20">
+            <div class="mb-8">
+                <span class="text-cyan-400 text-sm font-semibold tracking-wider uppercase">Инженерный разбор</span>
+                <h3 class="text-2xl md:text-3xl font-bold text-white mt-1">Технические характеристики и архитектура</h3>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                
+                <!-- Math & Vectors -->
+                <div class="glass-card p-6 md:p-8 rounded-2xl relative overflow-hidden">
+                    <div class="absolute top-0 right-0 p-6 text-cyan-500/20 text-5xl">
+                        <i class="fa-solid fa-calculator"></i>
+                    </div>
+                    <h4 class="text-xl font-bold text-white mb-3 flex items-center space-x-3">
+                        <span class="w-8 h-8 rounded-lg bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400 text-sm">01</span>
+                        <span>Векторы и математика лучей</span>
+                    </h4>
+                    <p class="text-slate-400 text-sm leading-relaxed mb-4">
+                        Собственная арифметика трёхмерных векторов (`vector.rs`): скалярное и векторное произведения, нормализация, отражение и уравнение луча $P(t) = A + tB$.
+                    </p>
+                    <ul class="space-y-2 text-sm text-slate-300">
+                        <li class="flex items-center space-x-2"><i class="fa-solid fa-check text-cyan-400 text-xs"></i><span>Без внешних зависимостей — только стандартная библиотека</span></li>
+                        <li class="flex items-center space-x-2"><i class="fa-solid fa-check text-cyan-400 text-xs"></i><span>Надёжная обработка чисел с плавающей точкой</span></li>
+                    </ul>
+                </div>
+
+                <!-- Geometric Shapes -->
+                <div class="glass-card p-6 md:p-8 rounded-2xl relative overflow-hidden">
+                    <div class="absolute top-0 right-0 p-6 text-cyan-500/20 text-5xl">
+                        <i class="fa-solid fa-shapes"></i>
+                    </div>
+                    <h4 class="text-xl font-bold text-white mb-3 flex items-center space-x-3">
+                        <span class="w-8 h-8 rounded-lg bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400 text-sm">02</span>
+                        <span>Пересечения с геометрическими объектами</span>
+                    </h4>
+                    <p class="text-slate-400 text-sm leading-relaxed mb-4">
+                        В `shape.rs` реализованы аналитические алгоритмы пересечения для четырёх примитивов: сферы, бесконечной плоскости, осевого куба и конечного цилиндра.
+                    </p>
+                    <ul class="space-y-2 text-sm text-slate-300">
+                        <li class="flex items-center space-x-2"><i class="fa-solid fa-check text-cyan-400 text-xs"></i><span>Точный расчёт попаданий, промахов и касаний</span></li>
+                        <li class="flex items-center space-x-2"><i class="fa-solid fa-check text-cyan-400 text-xs"></i><span>Вычисление нормали в точке пересечения</span></li>
+                    </ul>
+                </div>
+
+                <!-- Lighting & Camera -->
+                <div class="glass-card p-6 md:p-8 rounded-2xl relative overflow-hidden">
+                    <div class="absolute top-0 right-0 p-6 text-cyan-500/20 text-5xl">
+                        <i class="fa-solid fa-lightbulb"></i>
+                    </div>
+                    <h4 class="text-xl font-bold text-white mb-3 flex items-center space-x-3">
+                        <span class="w-8 h-8 rounded-lg bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400 text-sm">03</span>
+                        <span>Освещение и модель камеры</span>
+                    </h4>
+                    <p class="text-slate-400 text-sm leading-relaxed mb-4">
+                        Настраиваемая камера (`camera.rs`) направляет первичные лучи через окно просмотра, а точечное освещение (`light.rs`) рассчитывает рассеянный свет и затенение.
+                    </p>
+                    <ul class="space-y-2 text-sm text-slate-300">
+                        <li class="flex items-center space-x-2"><i class="fa-solid fa-check text-cyan-400 text-xs"></i><span>Несколько предустановленных ракурсов камеры</span></li>
+                        <li class="flex items-center space-x-2"><i class="fa-solid fa-check text-cyan-400 text-xs"></i><span>Фоновое и прямое освещение</span></li>
+                    </ul>
+                </div>
+
+                <!-- Performance & Output -->
+                <div class="glass-card p-6 md:p-8 rounded-2xl relative overflow-hidden">
+                    <div class="absolute top-0 right-0 p-6 text-cyan-500/20 text-5xl">
+                        <i class="fa-solid fa-bolt"></i>
+                    </div>
+                    <h4 class="text-xl font-bold text-white mb-3 flex items-center space-x-3">
+                        <span class="w-8 h-8 rounded-lg bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400 text-sm">04</span>
+                        <span>Параллельный рендеринг и формат P3 PPM</span>
+                    </h4>
+                    <p class="text-slate-400 text-sm leading-relaxed mb-4">
+                        Оптимизированная многопоточная обработка строк с помощью безопасного стандартного `std::thread::scope` в Rust. Результат сохраняется в текстовом формате Portable Pixmap P3 — тройками значений `R G B`.
+                    </p>
+                    <ul class="space-y-2 text-sm text-slate-300">
+                        <li class="flex items-center space-x-2"><i class="fa-solid fa-check text-cyan-400 text-xs"></i><span>Распределение вычислений по ядрам процессора в release-режиме</span></li>
+                        <li class="flex items-center space-x-2"><i class="fa-solid fa-check text-cyan-400 text-xs"></i><span>Соответствие заголовку формата PPM P3</span></li>
+                    </ul>
+                </div>
+
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-800/80 bg-slate-950/80 py-8 px-6 text-center text-slate-500 text-sm">
+        <p>01edu • rt • Создано на Rust и Tailwind CSS</p>
+    </footer>
+
+    <!-- Fullscreen Modal Viewer -->
+    <div id="imageModal" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/90 backdrop-blur-md hidden p-4 transition-opacity duration-300" onclick="closeModal()">
+        <div class="relative max-w-5xl w-full glass-card rounded-2xl overflow-hidden shadow-2xl border border-slate-700" onclick="event.stopPropagation()">
+            <div class="flex items-center justify-between px-6 py-4 border-b border-slate-800 bg-slate-900/80">
+                <div>
+                    <h3 id="modalTitle" class="text-lg font-bold text-white">Предпросмотр сцены</h3>
+                    <p id="modalDesc" class="text-xs text-slate-400 mt-0.5">Просмотр результата рендеринга</p>
+                </div>
+                <button onclick="closeModal()" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center transition-colors">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <div class="p-4 bg-slate-950 flex items-center justify-center max-h-[75vh] overflow-auto">
+                <img id="modalImage" src="" alt="Полноэкранный просмотр" class="max-h-[70vh] w-auto object-contain rounded-lg">
+            </div>
+            <div class="px-6 py-3 bg-slate-900/60 border-t border-slate-800 flex justify-end">
+                <button onclick="closeModal()" class="px-4 py-2 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold text-sm transition-all">
+                    Закрыть просмотр
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript for Modal Interactions -->
+    <script>
+        function openModal(imageSrc, title, description) {
+            const modal = document.getElementById('imageModal');
+            const modalImg = document.getElementById('modalImage');
+            const modalTitle = document.getElementById('modalTitle');
+            const modalDesc = document.getElementById('modalDesc');
+
+            modalImg.src = imageSrc;
+            modalTitle.innerText = title;
+            modalDesc.innerText = description;
+            
+            modal.classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('imageModal');
+            modal.classList.add('hidden');
+            document.body.style.overflow = 'auto';
+        }
+
+        // Close modal on ESC key
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                closeModal();
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pure Rust Ray Tracer | 01edu Project Showcase</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <!-- Google Fonts Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .glass-card {
+            background: rgba(15, 23, 42, 0.65);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(51, 65, 85, 0.4);
+        }
+        .glass-header {
+            background: rgba(10, 15, 30, 0.8);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(51, 65, 85, 0.3);
+        }
+        .glow-effect {
+            box-shadow: 0 0 40px -10px rgba(56, 189, 248, 0.15);
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen selection:bg-cyan-500 selection:text-slate-950">
+
+    <!-- Header Navigation -->
+    <header class="fixed top-0 left-0 right-0 z-40 glass-header px-6 py-4 transition-all duration-300">
+        <div class="max-w-7xl mx-auto flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-cyan-500 to-blue-600 flex items-center justify-center shadow-lg shadow-cyan-500/20">
+                    <i class="fa-solid fa-cube text-slate-950 text-lg font-bold"></i>
+                </div>
+                <div>
+                    <span class="text-xs font-semibold tracking-wider text-cyan-400 uppercase">01edu • rt project</span>
+                    <h1 class="text-lg font-bold text-white leading-tight">Rust Ray Tracer</h1>
+                </div>
+            </div>
+            <div class="hidden md:flex items-center space-x-6 text-sm font-medium text-slate-300">
+                <a href="#gallery" class="hover:text-cyan-400 transition-colors">Scenes Gallery</a>
+                <a href="#specs" class="hover:text-cyan-400 transition-colors">Architecture & Specs</a>
+                <a href="https://github.com" target="_blank" class="flex items-center space-x-2 px-4 py-2 rounded-lg bg-slate-900 border border-slate-700 hover:border-cyan-500 text-slate-200 transition-all">
+                    <i class="fa-brands fa-github text-base"></i>
+                    <span>Repository</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Hero Section -->
+    <main class="pt-32 pb-20 px-6 max-w-7xl mx-auto">
+        <section class="text-center mb-16 relative">
+            <div class="absolute inset-0 -z-10 flex items-center justify-center opacity-30 blur-3xl pointer-events-none">
+                <div class="w-[500px] h-[300px] bg-gradient-to-r from-cyan-500/30 to-blue-600/30 rounded-full"></div>
+            </div>
+            <div class="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/20 text-cyan-400 text-xs font-medium mb-6">
+                <i class="fa-solid fa-circle-check"></i>
+                <span>Zero External Dependencies • Multi-threaded with std::thread::scope</span>
+            </div>
+            <h2 class="text-4xl md:text-6xl font-extrabold tracking-tight text-white mb-6">
+                Photorealistic 3D Rendering <br/>
+                <span class="bg-gradient-to-r from-cyan-400 via-sky-400 to-blue-500 bg-clip-text text-transparent">Engine Built in Pure Rust</span>
+            </h2>
+            <p class="text-slate-400 max-w-2xl mx-auto text-base md:text-lg mb-8 leading-relaxed">
+                A robust, high-performance ray tracer engineered entirely from scratch. Implements precise mathematical ray-object intersections, diffuse and specular lighting, camera transformations, and high-speed parallel rendering outputting standard P3 ASCII PPM files.
+            </p>
+            <div class="flex flex-wrap justify-center gap-4">
+                <a href="#gallery" class="px-6 py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 text-slate-950 font-semibold shadow-lg shadow-cyan-500/20 hover:opacity-90 transition-all flex items-center space-x-2">
+                    <i class="fa-solid fa-images"></i>
+                    <span>Explore Rendered Scenes</span>
+                </a>
+                <a href="#specs" class="px-6 py-3 rounded-xl glass-card hover:border-slate-600 text-slate-200 font-medium transition-all flex items-center space-x-2">
+                    <i class="fa-solid fa-microchip"></i>
+                    <span>Technical Architecture</span>
+                </a>
+            </div>
+        </section>
+
+        <!-- Gallery Section -->
+        <section id="gallery" class="mb-24">
+            <div class="flex flex-col md:flex-row md:items-end justify-between mb-8">
+                <div>
+                    <span class="text-cyan-400 text-sm font-semibold tracking-wider uppercase">Visual Showcase</span>
+                    <h3 class="text-2xl md:text-3xl font-bold text-white mt-1">Preset Scenes & Render Outputs</h3>
+                </div>
+                <p class="text-slate-400 text-sm mt-2 md:mt-0">Click any card to inspect full-screen high-res preview</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                
+                <!-- Scene 1 -->
+                <div class="glass-card rounded-2xl overflow-hidden group cursor-pointer glow-effect transition-all duration-300 hover:-translate-y-1 hover:border-cyan-500/50" onclick="openModal('sphere.png', 'Scene 1: Single Sphere', 'A foundational ray-sphere intersection test showing smooth gradient shading and camera positioning at 400x300 resolution.')">
+                    <div class="relative aspect-video overflow-hidden bg-slate-900">
+                        <img src="sphere.png" alt="Scene 1 Sphere" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" onerror="this.onerror=null;this.src='https://placehold.co/800x600/0f172a/38bdf8?text=Scene+1:+Sphere+Render';">
+                        <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-4">
+                            <span class="text-xs font-semibold px-3 py-1 rounded-lg bg-cyan-500/20 border border-cyan-500/30 text-cyan-300 backdrop-blur-md">
+                                <i class="fa-solid fa-magnifying-glass-plus mr-1"></i> Quick Inspect
+                            </span>
+                        </div>
+                    </div>
+                    <div class="p-5">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-bold text-cyan-400 uppercase tracking-wider">Scene 01</span>
+                            <span class="text-xs text-slate-400 bg-slate-900 px-2.5 py-1 rounded-md border border-slate-800">400×300</span>
+                        </div>
+                        <h4 class="text-lg font-bold text-white mb-1 group-hover:text-cyan-300 transition-colors">Isolated Sphere</h4>
+                        <p class="text-slate-400 text-sm line-clamp-2">Precision ray-sphere intersection test validating normal vectors and diffuse color mapping.</p>
+                    </div>
+                </div>
+
+                <!-- Scene 2 -->
+                <div class="glass-card rounded-2xl overflow-hidden group cursor-pointer glow-effect transition-all duration-300 hover:-translate-y-1 hover:border-cyan-500/50" onclick="openModal('plane-and-cube.png', 'Scene 2: Plane & Cube', 'Demonstrates geometric intersection formulas for infinite planes and axis-aligned cubes with calibrated brightness levels.')">
+                    <div class="relative aspect-video overflow-hidden bg-slate-900">
+                        <img src="plane-and-cube.png" alt="Scene 2 Plane and Cube" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" onerror="this.onerror=null;this.src='https://placehold.co/800x600/0f172a/38bdf8?text=Scene+2:+Plane+&+Cube';">
+                        <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-4">
+                            <span class="text-xs font-semibold px-3 py-1 rounded-lg bg-cyan-500/20 border border-cyan-500/30 text-cyan-300 backdrop-blur-md">
+                                <i class="fa-solid fa-magnifying-glass-plus mr-1"></i> Quick Inspect
+                            </span>
+                        </div>
+                    </div>
+                    <div class="p-5">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-bold text-cyan-400 uppercase tracking-wider">Scene 02</span>
+                            <span class="text-xs text-slate-400 bg-slate-900 px-2.5 py-1 rounded-md border border-slate-800">800×600</span>
+                        </div>
+                        <h4 class="text-lg font-bold text-white mb-1 group-hover:text-cyan-300 transition-colors">Plane & Cube</h4>
+                        <p class="text-slate-400 text-sm line-clamp-2">Features infinite plane and cubic geometry with balanced ambient and direct lighting.</p>
+                    </div>
+                </div>
+
+                <!-- Scene 3 -->
+                <div class="glass-card rounded-2xl overflow-hidden group cursor-pointer glow-effect transition-all duration-300 hover:-translate-y-1 hover:border-cyan-500/50" onclick="openModal('all-objects.png', 'Scene 3: All 4 Objects', 'Comprehensive scene featuring Sphere, Plane, Cube, and Cylinder rendered simultaneously with complex shadow interactions.')">
+                    <div class="relative aspect-video overflow-hidden bg-slate-900">
+                        <img src="all-objects.png" alt="Scene 3 All Objects" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" onerror="this.onerror=null;this.src='https://placehold.co/800x600/0f172a/38bdf8?text=Scene+3:+All+4+Objects';">
+                        <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-4">
+                            <span class="text-xs font-semibold px-3 py-1 rounded-lg bg-cyan-500/20 border border-cyan-500/30 text-cyan-300 backdrop-blur-md">
+                                <i class="fa-solid fa-magnifying-glass-plus mr-1"></i> Quick Inspect
+                            </span>
+                        </div>
+                    </div>
+                    <div class="p-5">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-bold text-cyan-400 uppercase tracking-wider">Scene 03</span>
+                            <span class="text-xs text-slate-400 bg-slate-900 px-2.5 py-1 rounded-md border border-slate-800">800×600</span>
+                        </div>
+                        <h4 class="text-lg font-bold text-white mb-1 group-hover:text-cyan-300 transition-colors">All 4 Core Objects</h4>
+                        <p class="text-slate-400 text-sm line-clamp-2">Sphere, Plane, Cube, and Cylinder unified in a single composite lighting environment.</p>
+                    </div>
+                </div>
+
+                <!-- Scene 4 -->
+                <div class="glass-card rounded-2xl overflow-hidden group cursor-pointer glow-effect transition-all duration-300 hover:-translate-y-1 hover:border-cyan-500/50" onclick="openModal('alternate-view.png', 'Scene 4: Alternate Camera View', 'Demonstrates camera transformation flexibility by viewing all 4 objects from an alternative viewpoint.')">
+                    <div class="relative aspect-video overflow-hidden bg-slate-900">
+                        <img src="alternate-view.png" alt="Scene 4 Alternate View" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" onerror="this.onerror=null;this.src='https://placehold.co/800x600/0f172a/38bdf8?text=Scene+4:+Alternate+View';">
+                        <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-4">
+                            <span class="text-xs font-semibold px-3 py-1 rounded-lg bg-cyan-500/20 border border-cyan-500/30 text-cyan-300 backdrop-blur-md">
+                                <i class="fa-solid fa-magnifying-glass-plus mr-1"></i> Quick Inspect
+                            </span>
+                        </div>
+                    </div>
+                    <div class="p-5">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-bold text-cyan-400 uppercase tracking-wider">Scene 04</span>
+                            <span class="text-xs text-slate-400 bg-slate-900 px-2.5 py-1 rounded-md border border-slate-800">800×600</span>
+                        </div>
+                        <h4 class="text-lg font-bold text-white mb-1 group-hover:text-cyan-300 transition-colors">Alternate Camera View</h4>
+                        <p class="text-slate-400 text-sm line-clamp-2">Recalibrated camera matrices showcasing depth and perspective angles across all primitives.</p>
+                    </div>
+                </div>
+
+                <!-- Quick Preview -->
+                <div class="glass-card rounded-2xl overflow-hidden group cursor-pointer glow-effect transition-all duration-300 hover:-translate-y-1 hover:border-cyan-500/50" onclick="openModal('quick.png', 'Quick Preview Render', 'Low-resolution fast preset optimized for rapid iteration and debugging during ray tracing development.')">
+                    <div class="relative aspect-video overflow-hidden bg-slate-900">
+                        <img src="quick.png" alt="Quick Preview Render" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" onerror="this.onerror=null;this.src='https://placehold.co/800x600/0f172a/38bdf8?text=Quick+Preview';">
+                        <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-4">
+                            <span class="text-xs font-semibold px-3 py-1 rounded-lg bg-cyan-500/20 border border-cyan-500/30 text-cyan-300 backdrop-blur-md">
+                                <i class="fa-solid fa-magnifying-glass-plus mr-1"></i> Quick Inspect
+                            </span>
+                        </div>
+                    </div>
+                    <div class="p-5">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-bold text-cyan-400 uppercase tracking-wider">Quick Preset</span>
+                            <span class="text-xs text-slate-400 bg-slate-900 px-2.5 py-1 rounded-md border border-slate-800">160×120</span>
+                        </div>
+                        <h4 class="text-lg font-bold text-white mb-1 group-hover:text-cyan-300 transition-colors">Lightning Fast Render</h4>
+                        <p class="text-slate-400 text-sm line-clamp-2">Optimized low-res preset for instant visual sanity checks and debugging iterations.</p>
+                    </div>
+                </div>
+
+                <!-- Default Output -->
+                <div class="glass-card rounded-2xl overflow-hidden group cursor-pointer glow-effect transition-all duration-300 hover:-translate-y-1 hover:border-cyan-500/50" onclick="openModal('output.png', 'Default Full Render', 'Standard 800x600 output generated when executing cargo run --release without scene flags.')">
+                    <div class="relative aspect-video overflow-hidden bg-slate-900">
+                        <img src="output.png" alt="Default Output Render" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" onerror="this.onerror=null;this.src='https://placehold.co/800x600/0f172a/38bdf8?text=Default+Output';">
+                        <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-4">
+                            <span class="text-xs font-semibold px-3 py-1 rounded-lg bg-cyan-500/20 border border-cyan-500/30 text-cyan-300 backdrop-blur-md">
+                                <i class="fa-solid fa-magnifying-glass-plus mr-1"></i> Quick Inspect
+                            </span>
+                        </div>
+                    </div>
+                    <div class="p-5">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-bold text-cyan-400 uppercase tracking-wider">Default Target</span>
+                            <span class="text-xs text-slate-400 bg-slate-900 px-2.5 py-1 rounded-md border border-slate-800">800×600</span>
+                        </div>
+                        <h4 class="text-lg font-bold text-white mb-1 group-hover:text-cyan-300 transition-colors">Default Output Render</h4>
+                        <p class="text-slate-400 text-sm line-clamp-2">Primary default configuration output verifying end-to-end pipeline execution.</p>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Technical Specifications Card -->
+        <section id="specs" class="mb-20">
+            <div class="mb-8">
+                <span class="text-cyan-400 text-sm font-semibold tracking-wider uppercase">Engineering Deep Dive</span>
+                <h3 class="text-2xl md:text-3xl font-bold text-white mt-1">Technical Specifications & Architecture</h3>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                
+                <!-- Math & Vectors -->
+                <div class="glass-card p-6 md:p-8 rounded-2xl relative overflow-hidden">
+                    <div class="absolute top-0 right-0 p-6 text-cyan-500/20 text-5xl">
+                        <i class="fa-solid fa-calculator"></i>
+                    </div>
+                    <h4 class="text-xl font-bold text-white mb-3 flex items-center space-x-3">
+                        <span class="w-8 h-8 rounded-lg bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400 text-sm">01</span>
+                        <span>Vector & Ray Math</span>
+                    </h4>
+                    <p class="text-slate-400 text-sm leading-relaxed mb-4">
+                        Custom-built 3D vector arithmetic (`vector.rs`) implementing dot products, cross products, vector normalization, reflection vectors, and ray equation modeling $P(t) = A + tB$.
+                    </p>
+                    <ul class="space-y-2 text-sm text-slate-300">
+                        <li class="flex items-center space-x-2"><i class="fa-solid fa-check text-cyan-400 text-xs"></i><span>Zero external dependencies (pure std library)</span></li>
+                        <li class="flex items-center space-x-2"><i class="fa-solid fa-check text-cyan-400 text-xs"></i><span>Robust float precision handling</span></li>
+                    </ul>
+                </div>
+
+                <!-- Geometric Shapes -->
+                <div class="glass-card p-6 md:p-8 rounded-2xl relative overflow-hidden">
+                    <div class="absolute top-0 right-0 p-6 text-cyan-500/20 text-5xl">
+                        <i class="fa-solid fa-shapes"></i>
+                    </div>
+                    <h4 class="text-xl font-bold text-white mb-3 flex items-center space-x-3">
+                        <span class="w-8 h-8 rounded-lg bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400 text-sm">02</span>
+                        <span>Shape Intersection Tests</span>
+                    </h4>
+                    <p class="text-slate-400 text-sm leading-relaxed mb-4">
+                        Comprehensive analytic intersection algorithms implemented in `shape.rs` for four mandatory primitives: Sphere, Infinite Plane, Axis-Aligned Cube, and Finite Cylinder.
+                    </p>
+                    <ul class="space-y-2 text-sm text-slate-300">
+                        <li class="flex items-center space-x-2"><i class="fa-solid fa-check text-cyan-400 text-xs"></i><span>Exact hit, miss, and tangent computations</span></li>
+                        <li class="flex items-center space-x-2"><i class="fa-solid fa-check text-cyan-400 text-xs"></i><span>Normal vector extraction at intersection points</span></li>
+                    </ul>
+                </div>
+
+                <!-- Lighting & Camera -->
+                <div class="glass-card p-6 md:p-8 rounded-2xl relative overflow-hidden">
+                    <div class="absolute top-0 right-0 p-6 text-cyan-500/20 text-5xl">
+                        <i class="fa-solid fa-lightbulb"></i>
+                    </div>
+                    <h4 class="text-xl font-bold text-white mb-3 flex items-center space-x-3">
+                        <span class="w-8 h-8 rounded-lg bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400 text-sm">03</span>
+                        <span>Lighting & Camera Model</span>
+                    </h4>
+                    <p class="text-slate-400 text-sm leading-relaxed mb-4">
+                        Configurable camera viewpoint matrices (`camera.rs`) firing primary rays through viewports, paired with point lighting (`light.rs`) calculating diffuse intensity and shadow attenuation.
+                    </p>
+                    <ul class="space-y-2 text-sm text-slate-300">
+                        <li class="flex items-center space-x-2"><i class="fa-solid fa-check text-cyan-400 text-xs"></i><span>Multiple preset viewpoints and angles</span></li>
+                        <li class="flex items-center space-x-2"><i class="fa-solid fa-check text-cyan-400 text-xs"></i><span>Ambient and direct illumination components</span></li>
+                    </ul>
+                </div>
+
+                <!-- Performance & Output -->
+                <div class="glass-card p-6 md:p-8 rounded-2xl relative overflow-hidden">
+                    <div class="absolute top-0 right-0 p-6 text-cyan-500/20 text-5xl">
+                        <i class="fa-solid fa-bolt"></i>
+                    </div>
+                    <h4 class="text-xl font-bold text-white mb-3 flex items-center space-x-3">
+                        <span class="w-8 h-8 rounded-lg bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400 text-sm">04</span>
+                        <span>Concurrency & P3 PPM</span>
+                    </h4>
+                    <p class="text-slate-400 text-sm leading-relaxed mb-4">
+                        Optimized multi-threaded row processing using Rust's safe standard `std::thread::scope`, generating clean P3 ASCII Portable Pixmap format (`R G B` triples) ready for direct export.
+                    </p>
+                    <ul class="space-y-2 text-sm text-slate-300">
+                        <li class="flex items-center space-x-2"><i class="fa-solid fa-check text-cyan-400 text-xs"></i><span>Linear scaling across CPU cores in release mode</span></li>
+                        <li class="flex items-center space-x-2"><i class="fa-solid fa-check text-cyan-400 text-xs"></i><span>Strict compliance with PPM P3 header standards</span></li>
+                    </ul>
+                </div>
+
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-800/80 bg-slate-950/80 py-8 px-6 text-center text-slate-500 text-sm">
+        <p>01edu Rust Ray Tracer Project • Built with Rust, Tailwind CSS, and Passion.</p>
+    </footer>
+
+    <!-- Fullscreen Modal Viewer -->
+    <div id="imageModal" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/90 backdrop-blur-md hidden p-4 transition-opacity duration-300" onclick="closeModal()">
+        <div class="relative max-w-5xl w-full glass-card rounded-2xl overflow-hidden shadow-2xl border border-slate-700" onclick="event.stopPropagation()">
+            <div class="flex items-center justify-between px-6 py-4 border-b border-slate-800 bg-slate-900/80">
+                <div>
+                    <h3 id="modalTitle" class="text-lg font-bold text-white">Scene Preview</h3>
+                    <p id="modalDesc" class="text-xs text-slate-400 mt-0.5">High-resolution render output inspection</p>
+                </div>
+                <button onclick="closeModal()" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center transition-colors">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <div class="p-4 bg-slate-950 flex items-center justify-center max-h-[75vh] overflow-auto">
+                <img id="modalImage" src="" alt="Fullscreen Preview" class="max-h-[70vh] w-auto object-contain rounded-lg">
+            </div>
+            <div class="px-6 py-3 bg-slate-900/60 border-t border-slate-800 flex justify-end">
+                <button onclick="closeModal()" class="px-4 py-2 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold text-sm transition-all">
+                    Close Viewer
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript for Modal Interactions -->
+    <script>
+        function openModal(imageSrc, title, description) {
+            const modal = document.getElementById('imageModal');
+            const modalImg = document.getElementById('modalImage');
+            const modalTitle = document.getElementById('modalTitle');
+            const modalDesc = document.getElementById('modalDesc');
+
+            modalImg.src = imageSrc;
+            modalTitle.innerText = title;
+            modalDesc.innerText = description;
+            
+            modal.classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('imageModal');
+            modal.classList.add('hidden');
+            document.body.style.overflow = 'auto';
+        }
+
+        // Close modal on ESC key
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                closeModal();
+            }
+        });
+    </script>
+</body>
+</html>

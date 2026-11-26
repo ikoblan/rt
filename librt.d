@@ -1,0 +1,1 @@
+/home/student/rt/target/release/librt.rlib: /home/student/rt/src/camera.rs /home/student/rt/src/color.rs /home/student/rt/src/lib.rs /home/student/rt/src/light.rs /home/student/rt/src/ray.rs /home/student/rt/src/scene.rs /home/student/rt/src/shape.rs /home/student/rt/src/vector.rs
